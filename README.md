@@ -4,3 +4,7 @@ In the windows command line run:
 `.venv\Scripts\activate.bat`
 
 ---
+
+# Freezing the environment
+
+`pip freeze > requirements.txt`

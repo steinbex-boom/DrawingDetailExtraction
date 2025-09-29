@@ -1,0 +1,1 @@
+# Drawing Detail Extraction Package
