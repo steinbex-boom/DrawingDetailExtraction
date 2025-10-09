@@ -11,8 +11,13 @@ def testData():
 
 def test_scrapeRev(testData):
     for index, row in testData.iterrows():
-        assert row['Revision'] == pdfReader.scrapeRev(row['Path'])
+        assert row['Revision'] == pdfReader.scrapeRev(pathlib.Path('test') / row['Path'])
         
 def test_scrapePartNumber(testData):
     for index, row in testData.iterrows():
         assert row['Part Number'] == pdfReader.scrapePartNumber(pathlib.Path('test') / row['Path'])
+
+def test_scrapeMaterial(testData):
+    for index, row in testData.iterrows():
+        with open('materials.csv', 'w') as output:
+            pdfReader.scrapeMaterial(pathlib.Path('test') / testData.iloc[0]['Path'])
