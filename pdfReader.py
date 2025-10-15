@@ -13,11 +13,18 @@ def readPDFpageAsText(page:pymupdf.Page, pageDPI: int = 300):
     return pageText
 
 def scrapeMaterial(path: pathlib.Path, dpi: int = 300):
+    """
+    Scrapes the material from the PDF. This does not pre process the pdf and has a higher error rate.
+    """
+    # TODO: Add functionality to attempt to match the scraped material to a known material list for more useful results. Use materials.csv for this
     doc = readPDF(path)
     page = doc[0]
     return readMaterialFromPage(page, dpi=dpi)
 
 def scrapeMaterial_filtered(path:pathlib.Path, dpi: int = 300, lineWidth: int = 2):
+    """
+    Scrapes the material from the PDF. This preprocesseses the pdf to improve the accuracy of the OCR by thinning the lines.
+    """
     doc = readPDF(path)
     redraw_vector_data(doc, 0, 1, lineWidth=lineWidth)
     redrawnPage = doc[1]
@@ -25,6 +32,9 @@ def scrapeMaterial_filtered(path:pathlib.Path, dpi: int = 300, lineWidth: int = 
 
 
 def readMaterialFromPage(page:pymupdf.Page, dpi: int = 300):
+    """
+    Reads the material from the page. This is the business end of the function for scraping material.
+    """
     pageText = readPDFpageAsText(page, pageDPI=dpi)
     materialRes = re.search(r'Material\s*:\s*(.*?)\.', pageText.replace('\n', ' '), flags=re.IGNORECASE)
     if materialRes:
@@ -35,6 +45,9 @@ def readMaterialFromPage(page:pymupdf.Page, dpi: int = 300):
 
 
 def scrapeRev(path: pathlib.Path):
+    """
+    Scrapes the revision from the path.
+    """
     res = re.match(r'(BS038\d{5})_(?:(?:\d?(\w{0,1})_DWG)|(?:DWG_\d?(\w{0,1})))', path.stem)
     if res:
         if res.group(3) is not None:
@@ -46,6 +59,9 @@ def scrapeRev(path: pathlib.Path):
     return rev
 
 def scrapePartNumber(path: pathlib.Path):
+    """
+    Scrapes the part number from the path.
+    """
     res = re.match(r'(BS038\d{5})_(?:(?:\d?(\w{0,1})_DWG)|(?:DWG_\d?(\w{0,1})))', path.stem)
     if res:
         partNumber = res.group(1)
@@ -54,6 +70,10 @@ def scrapePartNumber(path: pathlib.Path):
     return partNumber
 
 def renderPath(shape, path, color, lineWidth=3, lineDisable=False, curveDisable=False):
+    """
+    Renders the path to the shape. This is a helper function for redraw_vector_data that allows
+    the vector data in the pdf to be rendered with different line widths and colors. 
+    """
     for item in path['items']:
         if item[0] == 'qu':
             shape.draw_quad(item[1])
@@ -76,6 +96,10 @@ def renderPath(shape, path, color, lineWidth=3, lineDisable=False, curveDisable=
         )
     
 def redraw_vector_data(doc, inputPageNumber, outputPageNumber, color=(0,0,0), lineWidth=6):
+    """
+    Redraws the vector data on the page to another page for filtered data processing. It does not save the new page
+    but it does allow for further processing of the raster data. 
+    """
     page = doc[inputPageNumber]
     vectorData = page.get_drawings()
     doc.new_page(outputPageNumber, width=page.rect.width, height=page.rect.height)

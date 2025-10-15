@@ -32,6 +32,9 @@ At this point you can kick off training with the following command in bash: Note
 Then we'll need to copy the resultant #.traineddata file to tesseract's datapath folder mine was in C:\Program Files\Tesseract-OCR\tessdata
 
 
+# Notes
 
+The batch.nochop.box and eng.NX.exp0.png are training data for unicharacter training. I have yet to be able to make this work but it should provide a router for further and better training. 
+It is based on the notes example test\BS03800103_DWG_0A Notes Extraction.png
 
 
