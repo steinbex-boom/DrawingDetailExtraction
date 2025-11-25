@@ -1,6 +1,7 @@
 import datetime
 import pymupdf
 from typing import Dict, Any
+import pathlib
 
 
 def readFormatDetails(doc: pymupdf.Document) -> Dict[str, Any]:
@@ -33,3 +34,9 @@ def readChangeDetails(doc: pymupdf.Document) -> Dict[str, Any]:
     changeDetails['DrawingTitles'] = changeDetailsTable[4][2].split('\n')
     changeDetails['DrawingQcLevels'] = changeDetailsTable[4][7].split('\n')
     return changeDetails
+
+def readPDR(fn: pathlib.Path) -> Dict[str, Any]:
+    doc = pymupdf.open(fn)
+    formatDetails = readFormatDetails(doc)
+    changeDetails = readChangeDetails(doc)
+    return formatDetails, changeDetails
