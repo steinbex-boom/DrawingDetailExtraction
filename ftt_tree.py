@@ -9,12 +9,12 @@ logger = logging.getLogger(__name__)
 targetFolder = pathlib.Path(r'G:\.shortcut-targets-by-id\1IxwDMd-6QelGJ01e0rsYbVW9r03bNm0i\FTT Released Definition unofficial repository\Sprint Core\Sprint Core Released 20250909')
 partFolderRE = re.compile(r'(BS038\d{5})-(.*?)\,(.*?)\,(.*)', flags=re.IGNORECASE)
 
+pdrFiles = []
 
 for moduleFolder in tqdm.tqdm(targetFolder.iterdir(), f"Parsing {targetFolder}"):
     if moduleFolder.name in ['.DS_Store', 'desktop.ini']:
         pass
     else:
-        assert moduleFolder.is_dir(), f"Module folder {moduleFolder} is not a directory"
         assert moduleFolder.is_dir(), f"Module folder {moduleFolder} is not a directory"
         for drawingFolder in moduleFolder.iterdir():
             res = partFolderRE.match(drawingFolder.name)
@@ -51,7 +51,7 @@ for moduleFolder in tqdm.tqdm(targetFolder.iterdir(), f"Parsing {targetFolder}")
                         logger.debug(f'\tPDR: {fn.name}')
                     elif dcrDocRE.match(fn.stem): # Change request document
                         logger.debug(f'\tDCR: {fn.name}')
-                    
+                        pdrFiles.append(fn)                    
                     else:
                         if fn.name in ['.DS_Store', 'desktop.ini', 'thumbs.db', 'Thumbs.db']:
                             pass
@@ -59,3 +59,8 @@ for moduleFolder in tqdm.tqdm(targetFolder.iterdir(), f"Parsing {targetFolder}")
                             logger.error(f"I don't know what to do with this file: {fn.name}")
                 pass
             # TODO: Add support for BS03800243-01-02_0A.stp and _ASSEMBLY files BS03800249-01-02_0A.stp
+with open('pdrFiles.txt', 'w') as output:
+    for fn in pdrFiles:
+        output.write(str(fn.absolute()) + '\n')
+
+print(f"Donezo, found {len(pdrFiles)} PDR files")
